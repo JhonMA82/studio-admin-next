@@ -19,6 +19,7 @@ import {
   Mail,
   MessageSquare,
   Package,
+  Palette,
   ReceiptText,
   Server,
   ShoppingBag,
@@ -75,6 +76,12 @@ export const sidebarItems: NavGroup[] = [
         title: "Default",
         url: "/dashboard/default",
         icon: LayoutDashboard,
+      },
+      {
+        id: "theme-studio",
+        title: "Theme Studio",
+        url: "/dashboard/theme-studio",
+        icon: Palette,
       },
       {
         id: "crm",

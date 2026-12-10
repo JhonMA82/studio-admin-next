@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { useShallow } from "zustand/react/shallow";
 
-import { AppLogo } from "@/components/app-logo";
+import { BrandedLogo } from "@/components/branded-logo";
 import {
   Sidebar,
   SidebarContent,
@@ -18,12 +18,14 @@ import { APP_CONFIG } from "@/config/app-config";
 import { rootUser } from "@/data/users";
 import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
+import { useBrandingConfig } from "@/studio-theme-engine/react/branding";
 
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
 import { SupportCard } from "./support-card";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const branding = useBrandingConfig();
   const { sidebarVariant, sidebarCollapsible, isSynced } = usePreferencesStore(
     useShallow((s) => ({
       sidebarVariant: s.values.sidebar_variant,
@@ -41,8 +43,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton render={<Link prefetch={false} href="/dashboard/default" />}>
-              <AppLogo />
-              <span className="text-base font-semibold">{APP_CONFIG.name}</span>
+              <BrandedLogo />
+              <span className="text-base font-semibold">{branding.name || APP_CONFIG.name}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

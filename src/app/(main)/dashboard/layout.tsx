@@ -1,12 +1,16 @@
+
 import type { ReactNode } from "react";
 
 import { cookies } from "next/headers";
+import Link from "next/link";
 
 import { cn } from "cn";
 
 import { AppSidebar } from "@/app/(main)/dashboard/_components/sidebar/app-sidebar";
+import { BrandedLogo } from "@/components/branded-logo";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { APP_CONFIG } from "@/config/app-config";
 import { users } from "@/data/users";
 import { getPreference } from "@/server/server-actions";
 
@@ -15,14 +19,22 @@ import { GitHubRepositoriesMenu } from "./_components/header/github-repositories
 import { LayoutControls } from "./_components/header/layout-controls";
 import { SearchDialog } from "./_components/header/search-dialog";
 import { ThemeSwitcher } from "./_components/header/theme-switcher";
+import { SecondaryNav, TopNav } from "./_components/header/top-nav";
 
 export default async function Layout({ children }: Readonly<{ children: ReactNode }>) {
   const cookieStore = await cookies();
-  const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
-  const [variant, collapsible] = await Promise.all([
+  const baseOpen = cookieStore.get("sidebar_state")?.value !== "false";
+  const [variant, collapsible, layoutMode] = await Promise.all([
     getPreference("sidebar_variant"),
     getPreference("sidebar_collapsible"),
+    getPreference("layout"),
   ]);
+
+  const effectiveVariant = layoutMode === "floating" ? "floating" : layoutMode === "inset" ? "inset" : "sidebar";
+  const effectiveCollapsible = layoutMode === "rail" ? "icon" : collapsible;
+  const defaultOpen = layoutMode === "rail" ? false : baseOpen;
+  const showSidebar = layoutMode !== "topnav";
+  const showTopNav = layoutMode === "topnav" || layoutMode === "hybrid";
 
   return (
     <SidebarProvider
@@ -33,7 +45,8 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
         } as React.CSSProperties
       }
     >
-      <AppSidebar variant={variant} collapsible={collapsible} />
+      {showSidebar ? <AppSidebar variant={effectiveVariant} collapsible={effectiveCollapsible} /> : null}
+      {layoutMode === "double" ? <SecondaryNav /> : null}
       <SidebarInset
         className={cn(
           "[html[data-content-layout=centered]_&>*]:mx-auto",
@@ -47,17 +60,22 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
         <header
           className={cn(
             "flex h-12 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12",
-            // Handle sticky navbar style with conditional classes so blur, background, z-index, and rounded corners remain consistent across all SidebarVariant layouts.
             "[html[data-navbar-style=sticky]_&]:bg-background/50 [html[data-navbar-style=sticky]_&]:sticky [html[data-navbar-style=sticky]_&]:top-0 [html[data-navbar-style=sticky]_&]:z-50 [html[data-navbar-style=sticky]_&]:overflow-hidden [html[data-navbar-style=sticky]_&]:rounded-t-[inherit] [html[data-navbar-style=sticky]_&]:backdrop-blur-md",
           )}
         >
           <div className="flex w-full items-center justify-between px-4 lg:px-6">
             <div className="flex items-center gap-1 lg:gap-2">
-              <SidebarTrigger className="-ml-1" />
-              <Separator
-                orientation="vertical"
-                className="mx-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
-              />
+              {layoutMode === "topnav" ? (
+                <Link href="/dashboard/default" className="flex items-center gap-2 font-semibold">
+                  <BrandedLogo className="size-7" />
+                  <span>{APP_CONFIG.name}</span>
+                </Link>
+              ) : (
+                <>
+                  <SidebarTrigger className="-ml-1" />
+                  <Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center" />
+                </>
+              )}
               <SearchDialog />
             </div>
             <div className="flex items-center gap-2">
@@ -68,7 +86,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
             </div>
           </div>
         </header>
-        {/* Pages can set data-content-padding="false" to render full-bleed app layouts. */}
+        {showTopNav ? <TopNav /> : null}
         <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">
           {children}
         </div>
