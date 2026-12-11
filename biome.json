@@ -40,6 +40,8 @@
       "!.next",
       "!dist",
       "!out",
+      "!src/studio-theme-engine",
+      "!src/studio-theme-editor",
       "!src/components/ui",
       "!src/components/calendar"
     ]
