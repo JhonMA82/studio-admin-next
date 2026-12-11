@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const { theme_mode, theme_preset, content_layout, navbar_style, sidebar_variant, sidebar_collapsible, font, density, layout } =
+  const { theme_mode, theme_preset, content_layout, navbar_style, sidebar_variant, sidebar_collapsible, font, density, layout, motion } =
     PREFERENCE_DEFAULTS;
   return (
     <html
@@ -33,6 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       data-font={font}
       data-density={density}
       data-layout={layout}
+      data-motion={motion}
       suppressHydrationWarning
     >
       <head>
