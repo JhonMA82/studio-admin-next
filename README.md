@@ -103,12 +103,12 @@ _Deploy your own copy with one click._
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/arhamkhnz/next-shadcn-admin-dashboard-baseui.git
+   git clone https://github.com/JhonMA82/studio-admin-next.git
    ```
    
 2. **Navigate into the project**
    ```bash
-    cd next-shadcn-admin-dashboard-baseui
+    cd studio-admin-next
    ```
    
 3. **Install dependencies**
